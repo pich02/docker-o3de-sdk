@@ -18,7 +18,7 @@ Dedicated repository for building/publishing the **O3DE SDK** Docker image used 
 
 ## Rules / gotchas
 - **Push = git tag only.** Do not reintroduce push on branch pushes. To publish: `git tag <version> && git push origin <version>`.
-- **Every tag creation must be accompanied by a release/publication and a CHANGELOG update.** When creating a new tag, also publish the corresponding Forgejo release (notes) and update `CHANGELOG.md` in the same change set.
+- **Every tag creation must be accompanied by a release/publication and a CHANGELOG update.** When creating a new tag, also publish the corresponding Forgejo release (notes) and update `CHANGELOG.md` in the same change set. `CHANGELOG.md` must follow the [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) format.
 - Pushing requires repo Action secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`. Without them, a manual build works (fallback image name `local/o3de-sdk`) but a tag push will fail at login.
 - The Forgejo runner already mounts `/var/run/docker.sock` into the job container: **do not** add `volumes: - /var/run/docker.sock:/var/run/docker.sock` (`Duplicate mount point` error).
 - The job runs in `node:20-bookworm` and installs a **static Docker CLI 27.5.1** (bookworm's `docker.io` client, API 1.41, is too old for the runner daemon API >= 1.44).
