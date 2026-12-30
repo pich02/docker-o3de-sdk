@@ -34,7 +34,7 @@ Le workflow CI pousse l'image sur Docker Hub **uniquement lors d'un push de tag 
 ### Pull
 
 ```sh
-docker pull <dockerhub-user>/o3de-sdk:26.10.0
+docker pull pich02/o3de-sdk:26.10.0
 ```
 
 ### Build local d'un projet O3DE
@@ -45,7 +45,7 @@ Depuis la racine de votre projet O3DE (celui qui contient `project.json` / `CMak
 docker run --rm -it \
   -v "$PWD":/workspace \
   -w /workspace \
-  <dockerhub-user>/o3de-sdk:26.10.0 bash
+  pich02/o3de-sdk:26.10.0 bash
 ```
 
 Dans le conteneur:
@@ -82,7 +82,7 @@ docker run --rm -it \
   -e NVIDIA_DRIVER_CAPABILITIES=graphics,compute,utility \
   -v "$PWD":/workspace \
   -w /workspace \
-  <dockerhub-user>/o3de-sdk:26.10.0 bash
+  pich02/o3de-sdk:26.10.0 bash
 ```
 
 Vérifier le GPU dans le conteneur:
@@ -116,7 +116,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: <dockerhub-user>/o3de-sdk:26.10.0
+      image: pich02/o3de-sdk:26.10.0
     steps:
       - uses: actions/checkout@v4
       - name: Register engine and project
