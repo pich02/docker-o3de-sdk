@@ -1,35 +1,35 @@
 # docker-o3de-sdk
 
-Image Docker de build pour les projets **O3DE (Open 3D Engine)** sur Linux. Elle embarque le SDK O3DE préinstallé + la toolchain de compilation, prête pour la CI (Forgejo Actions / GitHub Actions) ou un build local.
+Docker build image for **O3DE (Open 3D Engine)** projects on Linux. It ships a preinstalled O3DE SDK plus the build toolchain, ready for CI (Forgejo Actions / GitHub Actions) or local builds.
 
-## Contenu de l'image
+## Image contents
 
-- Base: `ubuntu:24.04` (libstdc++ compatible avec les binaires O3DE précompilés) + `node:20` (requis par `actions/checkout` dans un job conteneur).
-- O3DE SDK `26.10.0` installé dans `/opt/O3DE/<version>` (téléchargé depuis `o3debinaries.org`, checksum SHA256 vérifié).
-- Python runtime O3DE provisionné (`get_python.sh`) + paquet Python `o3de`.
-- Toolchain: `clang-18` / `clang++-18` / `lld-18`, `cmake`/`ctest`/`cpack` (SDK) sur le `PATH`, `ninja-build`, `ccache`, `g++`.
-- Dépendances runtime/build O3DE: X11/xcb, Wayland, Vulkan/Mesa, Xvfb, etc.
+- Base: `ubuntu:24.04` (libstdc++ compatible with prebuilt O3DE binaries) + `node:20` (required by `actions/checkout` inside a container job).
+- O3DE SDK `26.10.0` installed under `/opt/O3DE/<version>` (downloaded from `o3debinaries.org`, SHA256 checksum verified).
+- O3DE Python runtime provisioned (`get_python.sh`) + `o3de` Python package.
+- Toolchain: `clang-18` / `clang++-18` / `lld-18`, `cmake`/`ctest`/`cpack` (SDK) on `PATH`, `ninja-build`, `ccache`, `g++`.
+- O3DE runtime/build dependencies: X11/xcb, Wayland, Vulkan/Mesa, Xvfb, etc.
 - `WORKDIR /workspace`.
 
-Variables d'environnement définies dans l'image:
+Environment variables defined in the image:
 
-| Variable | Valeur |
+| Variable | Value |
 |---|---|
 | `O3DE_SDK_PATH` | `/opt/O3DE/26.10.0` |
-| `O3DE_VERSION` | (ARG de build, défaut `26.10.0`) |
+| `O3DE_VERSION` | (build ARG, default `26.10.0`) |
 | `CC` | `clang-18` |
 | `CXX` | `clang++-18` |
 
-## Tags publiés
+## Published tags
 
-Le workflow CI pousse l'image sur Docker Hub **uniquement lors d'un push de tag git**:
+The CI workflow pushes the image to Docker Hub **only on a git tag push**:
 
-- `<DOCKERHUB_USERNAME>/o3de-sdk:<tag-git>`
-- `<DOCKERHUB_USERNAME>/o3de-sdk:latest`
+- `pich02/o3de-sdk:<git-tag>`
+- `pich02/o3de-sdk:latest`
 
-> Le nom exact du dépôt Docker Hub dépend du secret `DOCKERHUB_USERNAME` configuré dans ce repo (ex. `pich02/o3de-sdk:26.10.0`).
+> The exact Docker Hub repository name depends on the `DOCKERHUB_USERNAME` secret configured in this repo (e.g. `pich02/o3de-sdk:26.10.0`).
 
-## Utilisation
+## Usage
 
 ### Pull
 
@@ -37,9 +37,9 @@ Le workflow CI pousse l'image sur Docker Hub **uniquement lors d'un push de tag 
 docker pull pich02/o3de-sdk:26.10.0
 ```
 
-### Build local d'un projet O3DE
+### Local build of an O3DE project
 
-Depuis la racine de votre projet O3DE (celui qui contient `project.json` / `CMakeLists.txt`):
+From the root of your O3DE project (the one containing `project.json` / `CMakeLists.txt`):
 
 ```sh
 docker run --rm -it \
@@ -48,31 +48,31 @@ docker run --rm -it \
   pich02/o3de-sdk:26.10.0 bash
 ```
 
-Dans le conteneur:
+Inside the container:
 
 ```sh
-# 1) Enregistrer le moteur et le projet
+# 1) Register the engine and the project
 "$O3DE_SDK_PATH/scripts/o3de.sh" register --this-engine
 "$O3DE_SDK_PATH/scripts/o3de.sh" register -pp "$PWD"
 
-# 2) Configurer
+# 2) Configure
 cmake -B build/linux -S . -G "Ninja Multi-Config" \
   -DO3DE_ENGINE_PATH="$O3DE_SDK_PATH" \
   -DCMAKE_MODULE_PATH="$O3DE_SDK_PATH/cmake"
 
-# 3) Compiler (profile)
-cmake --build build/linux --target <MonProjet>.GameLauncher Editor --config profile -j 6
+# 3) Build (profile)
+cmake --build build/linux --target <MyProject>.GameLauncher Editor --config profile -j 6
 ```
 
-### Utilisation avec GPU NVIDIA (rendu Vulkan / headless)
+### Usage with an NVIDIA GPU (Vulkan / headless rendering)
 
-Prérequis hôte: pilote NVIDIA installé + [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) configuré pour Docker, puis vérification:
+Host prerequisites: NVIDIA driver installed + [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) configured for Docker, then verify:
 
 ```sh
 docker run --rm --gpus all --env NVIDIA_DRIVER_CAPABILITIES=graphics,utility ubuntu:24.04 nvidia-smi
 ```
 
-Lancer le conteneur avec accès GPU:
+Run the container with GPU access:
 
 ```sh
 docker run --rm -it \
@@ -85,7 +85,7 @@ docker run --rm -it \
   pich02/o3de-sdk:26.10.0 bash
 ```
 
-Vérifier le GPU dans le conteneur:
+Verify the GPU inside the container:
 
 ```sh
 nvidia-smi
@@ -93,23 +93,23 @@ vulkaninfo --summary | grep -i nvidia
 ls -l /dev/dri
 ```
 
-Exemple de smoke test headless (Xvfb + GameLauncher), comme en CI:
+Headless smoke test example (Xvfb + GameLauncher), as in CI:
 
 ```sh
 "$O3DE_SDK_PATH/scripts/o3de.sh" register --this-engine
 "$O3DE_SDK_PATH/scripts/o3de.sh" register -pp "$PWD"
 cmake -B build/linux -S . -G "Ninja Multi-Config" \
   -DO3DE_ENGINE_PATH="$O3DE_SDK_PATH" -DCMAKE_MODULE_PATH="$O3DE_SDK_PATH/cmake"
-cmake --build build/linux --target <MonProjet>.GameLauncher --config profile -j 6
+cmake --build build/linux --target <MyProject>.GameLauncher --config profile -j 6
 
 Xvfb :99 -screen 0 1920x1080x24 &
 export DISPLAY=:99
-./build/linux/bin/profile/<MonProjet>.GameLauncher --rhi=vulkan --NullRenderer=0
+./build/linux/bin/profile/<MyProject>.GameLauncher --rhi=vulkan --NullRenderer=0
 ```
 
-> `NVIDIA_DRIVER_CAPABILITIES` doit inclure `graphics` pour l'ICD Vulkan NVIDIA. Sans `nvidia-container-toolkit` / `--gpus all`, le conteneur ne verra pas le GPU (rendu logiciel/llvmpipe ou échec Vulkan).
+> `NVIDIA_DRIVER_CAPABILITIES` must include `graphics` for the NVIDIA Vulkan ICD. Without `nvidia-container-toolkit` / `--gpus all`, the container will not see the GPU (software/llvmpipe rendering or Vulkan failure).
 
-### Exemple CI (Forgejo Actions)
+### CI example (Forgejo Actions)
 
 ```yaml
 jobs:
@@ -129,27 +129,27 @@ jobs:
             -DO3DE_ENGINE_PATH="$O3DE_SDK_PATH" \
             -DCMAKE_MODULE_PATH="$O3DE_SDK_PATH/cmake"
       - name: Build
-        run: cmake --build build/linux --target <MonProjet>.GameLauncher --config profile -j 6
+        run: cmake --build build/linux --target <MyProject>.GameLauncher --config profile -j 6
 ```
 
-> Pour le traitement d'assets headless, utiliser `AssetProcessorBatch` fourni par le SDK:  
+> For headless asset processing, use the SDK-provided `AssetProcessorBatch`:  
 > `"$O3DE_SDK_PATH/bin/Linux/profile/Default/AssetProcessorBatch" --project-path "$PWD" --platform linux`
 
-## Build / publication de l'image
+## Building / publishing the image
 
-Le workflow `.forgejo/workflows/build-image.yml`:
+The `.forgejo/workflows/build-image.yml` workflow:
 
-- build sur `workflow_dispatch` (validation, **pas de push**) et sur push de **tag git** ;
-- push Docker Hub uniquement sur tag git (nécessite les secrets `DOCKERHUB_USERNAME` et `DOCKERHUB_TOKEN`).
+- builds on `workflow_dispatch` (validation, **no push**) and on a **git tag** push;
+- pushes to Docker Hub only on a git tag (requires the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets).
 
-Publier une nouvelle version:
+Publish a new version:
 
 ```sh
 git tag 26.10.0
 git push origin 26.10.0
 ```
 
-## Fichiers
+## Files
 
-- `Dockerfile` — définition de l'image.
-- `.forgejo/workflows/build-image.yml` — build CI + push sur tag.
+- `Dockerfile` — image definition.
+- `.forgejo/workflows/build-image.yml` — CI build + push on tag.
