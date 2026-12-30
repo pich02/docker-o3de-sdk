@@ -35,8 +35,14 @@ jobs:
 
       - name: Build O3DE SDK image
         env:
-          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/o3de-sdk
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
+          if [ -n "$DOCKERHUB_USERNAME" ]; then
+            IMAGE="$DOCKERHUB_USERNAME/o3de-sdk"
+          else
+            IMAGE="local/o3de-sdk"
+          fi
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
           docker pull "$IMAGE:latest" || true
           docker build --cache-from "$IMAGE:latest" \
             -f Dockerfile \
@@ -52,7 +58,7 @@ jobs:
       - name: Push O3DE SDK image
         if: startsWith(github.ref, 'refs/tags/')
         env:
-          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/o3de-sdk
+          IMAGE: ${{ env.IMAGE }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           docker tag "$IMAGE:build" "$IMAGE:$TAG"
