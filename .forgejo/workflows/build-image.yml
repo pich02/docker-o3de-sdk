@@ -1,0 +1,61 @@
+name: o3de-sdk-image
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - '*'
+
+concurrency:
+  group: o3de-sdk-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    container:
+      image: node:20-bookworm
+      # The Forgejo runner mounts the host Docker socket into the job container;
+      # do not declare it again here or container creation fails with
+      # "Duplicate mount point: /var/run/docker.sock".
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Docker CLI
+        run: |
+          if docker version --format '{{.Client.Version}}' >/dev/null 2>&1; then exit 0; fi
+          apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar
+          curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-27.5.1.tgz -o /tmp/docker.tgz
+          tar xzf /tmp/docker.tgz --strip-components=1 -C /usr/local/bin docker/docker
+          docker --version
+
+      - name: Docker version
+        run: docker version
+
+      - name: Build O3DE SDK image
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/o3de-sdk
+        run: |
+          docker pull "$IMAGE:latest" || true
+          docker build --cache-from "$IMAGE:latest" \
+            -f Dockerfile \
+            -t "$IMAGE:build" .
+
+      - name: Log in to Docker Hub
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Push O3DE SDK image
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/o3de-sdk
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          docker tag "$IMAGE:build" "$IMAGE:$TAG"
+          docker tag "$IMAGE:build" "$IMAGE:latest"
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"
