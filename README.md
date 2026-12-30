@@ -64,6 +64,51 @@ cmake -B build/linux -S . -G "Ninja Multi-Config" \
 cmake --build build/linux --target <MonProjet>.GameLauncher Editor --config profile -j 6
 ```
 
+### Utilisation avec GPU NVIDIA (rendu Vulkan / headless)
+
+Prérequis hôte: pilote NVIDIA installé + [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) configuré pour Docker, puis vérification:
+
+```sh
+docker run --rm --gpus all --env NVIDIA_DRIVER_CAPABILITIES=graphics,utility ubuntu:24.04 nvidia-smi
+```
+
+Lancer le conteneur avec accès GPU:
+
+```sh
+docker run --rm -it \
+  --gpus all \
+  --device=/dev/dri \
+  -e NVIDIA_VISIBLE_DEVICES=all \
+  -e NVIDIA_DRIVER_CAPABILITIES=graphics,compute,utility \
+  -v "$PWD":/workspace \
+  -w /workspace \
+  <dockerhub-user>/o3de-sdk:26.10.0 bash
+```
+
+Vérifier le GPU dans le conteneur:
+
+```sh
+nvidia-smi
+vulkaninfo --summary | grep -i nvidia
+ls -l /dev/dri
+```
+
+Exemple de smoke test headless (Xvfb + GameLauncher), comme en CI:
+
+```sh
+"$O3DE_SDK_PATH/scripts/o3de.sh" register --this-engine
+"$O3DE_SDK_PATH/scripts/o3de.sh" register -pp "$PWD"
+cmake -B build/linux -S . -G "Ninja Multi-Config" \
+  -DO3DE_ENGINE_PATH="$O3DE_SDK_PATH" -DCMAKE_MODULE_PATH="$O3DE_SDK_PATH/cmake"
+cmake --build build/linux --target <MonProjet>.GameLauncher --config profile -j 6
+
+Xvfb :99 -screen 0 1920x1080x24 &
+export DISPLAY=:99
+./build/linux/bin/profile/<MonProjet>.GameLauncher --rhi=vulkan --NullRenderer=0
+```
+
+> `NVIDIA_DRIVER_CAPABILITIES` doit inclure `graphics` pour l'ICD Vulkan NVIDIA. Sans `nvidia-container-toolkit` / `--gpus all`, le conteneur ne verra pas le GPU (rendu logiciel/llvmpipe ou échec Vulkan).
+
 ### Exemple CI (Forgejo Actions)
 
 ```yaml
