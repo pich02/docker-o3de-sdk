@@ -8,7 +8,7 @@ Repo dédié à la construction/publication de l'image Docker **O3DE SDK** utili
 - `.forgejo/workflows/build-image.yml` — build de l'image; **push Docker Hub uniquement sur tag git**. `workflow_dispatch` = build de validation sans push.
 
 ## Utilisation de l'image (référence)
-- Image: `<DOCKERHUB_USERNAME>/o3de-sdk:<tag>` (ex. `pich02/o3de-sdk:26.10.0`), `WORKDIR /workspace`.
+- Image: `pich02/o3de-sdk:<tag>` (ex. `pich02/o3de-sdk:26.10.0`), `WORKDIR /workspace`.
 - Env: `O3DE_SDK_PATH=/opt/O3DE/26.10.0`, `CC=clang-18`, `CXX=clang++-18`.
 - Séquence type dans un job/projet O3DE:
   1. `"$O3DE_SDK_PATH/scripts/o3de.sh" register --this-engine`
