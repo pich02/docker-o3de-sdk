@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [v1.0.0] - 2026-12-30
+
+### Added
+- Initial O3DE SDK Docker image (`Dockerfile`): Ubuntu 24.04 base, O3DE SDK 26.10.0 (SHA256-verified download), clang-18/lld-18 toolchain, cmake/ninja/ccache, O3DE Python runtime, and Vulkan/X11/Wayland/Xvfb build dependencies.
+- Forgejo Actions workflow (`.forgejo/workflows/build-image.yml`) to build the image and push to Docker Hub on git tag only (manual dispatch builds without pushing).
+- Documentation: `README.md` (usage, CI example, NVIDIA GPU/headless example) and `AGENTS.md` (repo rules/gotchas).
