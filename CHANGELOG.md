@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.1] - 2026-12-31
+
+### Changed
+- Documented release process rules in `AGENTS.md`: every tag must be accompanied by a Forgejo release and a `CHANGELOG.md` update following Keep a Changelog 1.1.0.
+
 ## [v1.0.0] - 2026-12-30
 
 ### Added
