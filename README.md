@@ -7,7 +7,7 @@ Docker build image for **O3DE (Open 3D Engine)** projects on Linux. It ships a p
 - Base: `ubuntu:24.04` (libstdc++ compatible with prebuilt O3DE binaries) + `node:20` (required by `actions/checkout` inside a container job).
 - O3DE SDK `26.10.0` installed under `/opt/O3DE/<version>` (downloaded from `o3debinaries.org`, SHA256 checksum verified).
 - O3DE Python runtime provisioned (`get_python.sh`) + `o3de` Python package.
-- Toolchain: `clang-18` / `clang++-18` / `lld-18`, `cmake`/`ctest`/`cpack` (SDK) on `PATH`, `ninja-build`, `ccache`, `g++`.
+- Toolchain: `clang-18` / `clang++-18` / `lld-18` / `clang-tidy-18`, `cmake`/`ctest`/`cpack` (SDK) on `PATH`, `ninja-build`, `ccache`, `g++`.
 - O3DE runtime/build dependencies: X11/xcb, Wayland, Vulkan/Mesa, Xvfb, etc.
 - `WORKDIR /workspace`.
 

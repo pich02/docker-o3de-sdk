@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- `clang-tidy-18` in the image toolchain.
+
 ## [v1.0.1] - 2026-12-31
 
 ### Changed

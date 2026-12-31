@@ -4,7 +4,7 @@
 Dedicated repository for building/publishing the **O3DE SDK** Docker image used by O3DE projects (e.g. `spacegame-o3de`) to build in CI.
 
 ## Key files
-- `Dockerfile` — O3DE SDK image (Ubuntu 24.04, SDK at `/opt/O3DE/<version>`, clang-18, cmake/ninja, Vulkan/X11/Wayland/Xvfb deps). Copies nothing from the build context: the SDK is downloaded from `o3debinaries.org` (SHA256 verified).
+- `Dockerfile` — O3DE SDK image (Ubuntu 24.04, SDK at `/opt/O3DE/<version>`, clang-18/clang-tidy-18, cmake/ninja, Vulkan/X11/Wayland/Xvfb deps). Copies nothing from the build context: the SDK is downloaded from `o3debinaries.org` (SHA256 verified).
 - `.forgejo/workflows/build-image.yml` — image build; **pushes to Docker Hub only on a git tag**. `workflow_dispatch` = validation build with no push.
 
 ## Image usage (reference)
