@@ -37,7 +37,7 @@ RUN . /etc/os-release \
     && echo "deb http://apt.llvm.org/${VERSION_CODENAME}/ llvm-toolchain-${VERSION_CODENAME}-18 main" \
       > /etc/apt/sources.list.d/llvm-18.list \
     && apt-get update \
-    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends clang-18 lld-18 clang-tidy-18 \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends clang-18 lld-18 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fL --retry 3 --retry-delay 5 -o /tmp/o3de-sdk.tar.gz "$O3DE_TAR_URL" \
