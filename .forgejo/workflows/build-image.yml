@@ -47,7 +47,7 @@ jobs:
           docker pull "$IMAGE:latest" || true
           docker build --cache-from "$IMAGE:latest" \
             -f Dockerfile \
-            -t "$IMAGE:build" .
+            -t "$IMAGE:build" . || docker build -f Dockerfile -t "$IMAGE:build" .
 
       - name: Log in to Docker Hub
         if: startsWith(github.ref, 'refs/tags/')
